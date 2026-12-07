@@ -16,6 +16,7 @@ class SyncTableConfigServiceTest {
         int loads;
         public Map<SyncTable, SyncTableSetting> load(long org) { loads++; return new HashMap<>(rows.getOrDefault(org, Map.of())); }
         public void save(long org, SyncTable t, SyncTableSetting s) { rows.computeIfAbsent(org, k -> new HashMap<>()).put(t, s); }
+        public void delete(long org, SyncTable t) { rows.getOrDefault(org, new HashMap<>()).remove(t); }
     }
 
     private Instant now = Instant.parse("2026-11-25T10:00:00Z");
@@ -80,6 +81,23 @@ class SyncTableConfigServiceTest {
         s = svc.get(1, SyncTable.PRODUCTS);
         assertNull(s.expirationPeriod());
         assertNull(s.description());
+    }
+
+    @Test
+    void resetGoesBackToTheDefaultForThatOrganizationAndTableOnly() {
+        var svc = new SyncTableConfigService(new FakeStore(), () -> now);
+        svc.update(1, SyncTable.PRODUCTS, false, true, "3H", true, "catalog");
+        svc.update(1, SyncTable.CATEGORIES, false, false, null, false, null);
+        svc.update(2, SyncTable.PRODUCTS, false, false, null, false, null);
+        assertFalse(svc.get(1, SyncTable.PRODUCTS).active()); // now cached
+
+        svc.reset(1, SyncTable.PRODUCTS);
+
+        assertEquals(SyncTableSetting.DEFAULT, svc.get(1, SyncTable.PRODUCTS)); // visible at once
+        assertFalse(svc.get(1, SyncTable.CATEGORIES).active());
+        assertFalse(svc.get(2, SyncTable.PRODUCTS).active());
+        svc.reset(1, SyncTable.PRODUCTS);  // no row left: still fine
+        svc.reset(3, SyncTable.REMOVALS);  // organization with no rows at all
     }
 
     @Test

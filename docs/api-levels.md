@@ -66,7 +66,7 @@ endpoints that do not exist yet. `api_level` lets the client check first and hid
 
 - `POST /api/sync/pull` (device session with a store)
 - `POST /api/categories` creates a category (permission `MANAGE_CATEGORIES`)
-- `GET /api/admin/sync/tables`, `PUT /api/admin/sync/tables/{table}` (permission `MANAGE_SETTINGS`)
+- `GET /api/admin/sync/tables`, `PUT /api/admin/sync/tables/{table}`, `DELETE /api/admin/sync/tables/{table}` (permission `MANAGE_SETTINGS`)
 - `GET /api/sync/{table}` and `GET /api/sync/removals` answer an empty last page for a table the organization switched off
 
 ### Level 6

@@ -130,10 +130,12 @@ Rules:
 - A kiosk that has never pulled a table because it is off treats that table's local copy as incomplete: it works server-first for it, like `caching` mode
   (the rule for an unfinished first download in `docs/offline.md`).
 - Admin calls (permission `MANAGE_SETTINGS`, normal organization scope; a super admin uses `X-Organization-Id`):
-  - `GET /api/admin/sync/tables` -> `[ { "table": "categories", "active": true, "expirationPeriod": "1D", "description": "...", "sensitive": false }, ... ]`
-    for all 7 names in this order: products, barcodes, categories, payment-methods, store-payment-methods, product-images, removals. `expirationPeriod` is null when none. `sensitive: true` for the five named above.
+  - `GET /api/admin/sync/tables` -> `[ { "table": "categories", "active": true, "expirationPeriod": "1D", "description": "...", "customDescription": false, "sensitive": false }, ... ]`
+    for all 7 names in this order: products, barcodes, categories, payment-methods, store-payment-methods, product-images, removals. `expirationPeriod` is null when none. `customDescription` is true when `description` is an admin's own note, false when it is the default text. `sensitive: true` for the five named above.
   - `PUT /api/admin/sync/tables/{table}` body with any of `active`, `expirationPeriod` (null clears it), `description` (omitted keeps the current value) -> `204`.
     A bad period format or range is `400 {message}`; an unknown table `404`.
+  - `DELETE /api/admin/sync/tables/{table}` removes the organization's setting for that table ("Reset"): on, no expiration period, default description.
+    `204`, also when there was nothing to remove; an unknown table `404`. Applies to all 7 names.
 - Dashboard screen: a list of the tables, each with a switch, an expiration field and a description. Setting a `sensitive` table off, or giving it a period, asks
   for a confirmation that shows the warning. Show a note that devices pick a change up at their next pull and that an expiration period only matters when it
   is longer than the pull interval. Needs `api_level` 7 or higher; below that, hide the screen.

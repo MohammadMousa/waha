@@ -19,6 +19,7 @@ public class SyncTableConfigService {
     public interface Store {
         Map<SyncTable, SyncTableSetting> load(long organizationId);
         void save(long organizationId, SyncTable table, SyncTableSetting setting);
+        void delete(long organizationId, SyncTable table);
     }
 
     static final Duration CACHE_FOR = Duration.ofSeconds(60);
@@ -55,6 +56,12 @@ public class SyncTableConfigService {
 
     public SyncTableSetting get(long organizationId, SyncTable table) {
         return forOrganization(organizationId).get(table);
+    }
+
+    // Back to the default (ON, no period, default description). Fine when there is no row.
+    public void reset(long organizationId, SyncTable table) {
+        store.delete(organizationId, table);
+        cache.remove(organizationId);
     }
 
     // Merge into the current settings. A null "active" keeps it; the period and description change only when "given".

@@ -38,6 +38,7 @@ public class SyncTableAdminController {
             m.put("active", s.active());
             m.put("expirationPeriod", s.expirationPeriod());
             m.put("description", s.description() != null ? s.description() : t.defaultDescription());
+            m.put("customDescription", s.description() != null);
             m.put("sensitive", t.sensitive());
             out.add(m);
         }
@@ -74,6 +75,16 @@ public class SyncTableAdminController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         }
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{table}")
+    public ResponseEntity<?> reset(@RequestHeader(value = "Authorization", required = false) String auth,
+                                   @PathVariable String table) {
+        UserSession session = require(auth);
+        SyncTable t = SyncTable.byKey(table).orElse(null);
+        if (t == null) return ResponseEntity.status(404).body(new ErrorResponse("Unknown sync table: " + table));
+        config.reset(session.organizationId(), t);
         return ResponseEntity.noContent().build();
     }
 

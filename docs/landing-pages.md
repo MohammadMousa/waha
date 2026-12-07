@@ -10,8 +10,7 @@ Each browsing mode has its own HTML landing page, resolved per organization with
 |---|---|---|
 | `KIOSK_LANDING` | Kiosk | All kiosk sessions |
 | `SHOPPING_LANDING` | Shopping | All shopping sessions |
-| `CLIENT_LANDING` | Normal | Registered users, guests |
-| `ADMIN_LANDING` | Normal | Users with `MANAGE_STORES` (Admin, Super-admin) |
+| `CLIENT_LANDING` | Normal | Everyone, whatever their role |
 
 ---
 
@@ -24,8 +23,7 @@ ORGANIZATION (global — store_id IS NULL)
 └── pages/
     ├── KIOSK_LANDING.html
     ├── SHOPPING_LANDING.html
-    ├── CLIENT_LANDING.html
-    └── ADMIN_LANDING.html
+    └── CLIENT_LANDING.html
 ```
 
 Upload via the Resource Manager, scoped to the organization rather than any branch. A branch-specific override can be placed in that branch's own `pages/` directory — the backend checks the session's branch first, then falls back to the organization's global page. There is no "root store" — that was a fixed store id (1) standing in for global scope, and it's gone; global is a property of the organization, not of any particular store.
@@ -92,10 +90,6 @@ The background update fires **once per session**, but "session" resets on any me
 The local file is never deleted or invalidated — it is always shown immediately on startup regardless of age. The re-check simply gives the server a chance to replace it with a newer version if one exists. If the server is unreachable the local version keeps showing with no error.
 
 A published update will be picked up within one token lifetime at the latest (typically ~24 h for kiosk sessions), because token expiry → re-login → re-check. It may arrive sooner if the device restarts or the store switches before then.
-
-### Normal-mode key selection
-
-At startup the app doesn't know the user's role yet. It reads `LocalPrefs.landingNormalKey` (saved from the previous session) to decide whether to load `ADMIN_LANDING` or `CLIENT_LANDING`. On first install this defaults to `CLIENT_LANDING`. Once auth resolves, the correct key is determined from permissions, saved back to `LocalPrefs`, and the page is updated if needed.
 
 ---
 

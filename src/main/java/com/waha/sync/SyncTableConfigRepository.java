@@ -43,4 +43,10 @@ public class SyncTableConfigRepository implements SyncTableConfigService.Store {
             new MapSqlParameterSource("o", organizationId).addValue("t", table.key())
                 .addValue("a", s.active()).addValue("p", s.expirationPeriod()).addValue("d", s.description()));
     }
+
+    @Override
+    public void delete(long organizationId, SyncTable table) {
+        jdbc.update("DELETE FROM sync_table_config WHERE organization_id = :o AND table_name = :t",
+            Map.of("o", organizationId, "t", table.key()));
+    }
 }

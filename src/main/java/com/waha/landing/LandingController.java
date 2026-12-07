@@ -19,7 +19,7 @@ import java.util.Set;
 public class LandingController {
 
     private static final Set<String> VALID_KEYS = Set.of(
-        "KIOSK_LANDING", "SHOPPING_LANDING", "CLIENT_LANDING", "ADMIN_LANDING"
+        "KIOSK_LANDING", "SHOPPING_LANDING", "CLIENT_LANDING"
     );
     private static final String PAGES_DIR = "pages";
 
